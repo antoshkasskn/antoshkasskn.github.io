@@ -14,11 +14,8 @@
             }
 
             body {
-                display: flex;
                 min-height: 100vh;
                 margin: 0;
-                align-items: center;
-                justify-content: center;
                 padding: 24px;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
                 background: #f4f6fb;
@@ -27,7 +24,8 @@
 
             .card {
                 width: 100%;
-                max-width: 520px;
+                max-width: 760px;
+                margin: 0 auto;
                 padding: 32px;
                 border-radius: 16px;
                 background: #ffffff;
@@ -39,18 +37,77 @@
                 font-size: 24px;
             }
 
+            h2 {
+                margin: 28px 0 12px;
+                font-size: 16px;
+            }
+
             .hint {
-                margin: 0 0 24px;
+                margin: 0 0 8px;
                 color: #5b6474;
                 line-height: 1.5;
             }
 
-            button {
+            .row {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 14px;
+                flex: 1 1 220px;
+            }
+
+            .field.full {
+                flex-basis: 100%;
+            }
+
+            label {
+                font-size: 13px;
+                font-weight: 600;
+                color: #3a4252;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="password"],
+            textarea {
                 width: 100%;
-                padding: 14px 20px;
+                padding: 10px 12px;
+                border: 1px solid #d4dae6;
+                border-radius: 8px;
+                font-size: 14px;
+                font-family: inherit;
+                background: #ffffff;
+                color: #1f2430;
+            }
+
+            textarea {
+                min-height: 220px;
+                resize: vertical;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .checkbox {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 14px;
+                font-size: 14px;
+                color: #3a4252;
+            }
+
+            button {
+                padding: 12px 18px;
                 border: 0;
                 border-radius: 10px;
-                font-size: 16px;
+                font-size: 15px;
                 font-weight: 600;
                 color: #ffffff;
                 background: #3b6cf6;
@@ -67,13 +124,30 @@
                 opacity: 0.6;
             }
 
+            button.secondary {
+                background: #e8edf9;
+                color: #2f58cc;
+            }
+
+            button.secondary:hover:not(:disabled) {
+                background: #d9e2f7;
+            }
+
+            .actions {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-top: 4px;
+            }
+
             .status {
                 min-height: 24px;
-                margin: 20px 0 0;
+                margin: 16px 0 0;
                 font-size: 14px;
                 line-height: 1.5;
                 color: #5b6474;
                 word-break: break-word;
+                white-space: pre-wrap;
             }
 
             .status.ok {
@@ -85,7 +159,7 @@
             }
 
             .meta {
-                margin: 16px 0 0;
+                margin: 8px 0 0;
                 font-size: 12px;
                 color: #8a93a3;
             }
@@ -99,56 +173,282 @@
     <body>
         <main class="card">
             <h1>Pixel test</h1>
-            <p class="hint">Скрипт пикселя загрузится по нажатию кнопки — так его инициализация привязана к действию пользователя.</p>
+            <p class="hint">
+                Страница загружает скрипт пикселя и позволяет отправить цель на трекинг-сервер.
+                Скрипт пикселя загружается автоматически при открытии страницы.
+            </p>
+            <p id="pixel-status" class="status"></p>
 
-            <button type="button" id="load-pixel">Загрузить пиксель</button>
+            <h2>Регистрация цели</h2>
+
+            <div class="row">
+                <div class="field">
+                    <label for="goal">Цель (wn)</label>
+                    <input type="text" id="goal" value="add_to_cart">
+                </div>
+                <div class="field">
+                    <label for="value">Значение (wv)</label>
+                    <input type="number" id="value" value="0" step="any">
+                </div>
+            </div>
+
+            <div class="field full">
+                <label for="wd">Данные события (wd, JSON)</label>
+                <textarea id="wd" spellcheck="false">{
+    "ecommerce": {
+        "currencyCode": "RUB",
+        "purchase": {
+            "actionField": {
+                "id": "TRX987"
+            },
+            "products": [
+                {
+                    "id": "25341",
+                    "name": "Толстовка Яндекс мужская",
+                    "price": 1345.26,
+                    "brand": "Яндекс / Яndex",
+                    "category": "Одежда / Мужская одежда / Толстовки и свитшоты",
+                    "variant": "Оранжевый цвет",
+                    "quantity": 1,
+                    "list": "Одежда",
+                    "position": 1
+                },
+                {
+                    "id": "25314",
+                    "name": "Толстовка Яндекс женская",
+                    "price": 1543.62,
+                    "brand": "Яндекс / Яndex",
+                    "category": "Одежда / Женская одежда / Толстовки и свитшоты",
+                    "variant": "Белый цвет",
+                    "quantity": 3,
+                    "list": "Толстовки",
+                    "position": 2
+                }
+            ]
+        }
+    }
+}</textarea>
+            </div>
+
+            <label class="checkbox">
+                <input type="checkbox" id="matching" checked>
+                Матчинг по profile_id (mm + ma + Authorization)
+            </label>
+
+            <div class="row">
+                <div class="field">
+                    <label for="profile-id">profile_id (ma)</label>
+                    <input type="text" id="profile-id" value="6a2728fa639f7ef4902c42d0">
+                </div>
+                <div class="field">
+                    <label for="authorization">Authorization (не хранится в репозитории)</label>
+                    <input type="password" id="authorization" placeholder="rtoken@..." autocomplete="off">
+                </div>
+            </div>
+
+            <label class="checkbox">
+                <input type="checkbox" id="remember" checked>
+                Запомнить Authorization в localStorage
+            </label>
+
+            <div class="actions">
+                <button type="button" id="send-goal">Отправить цель</button>
+                <button type="button" id="copy-curl" class="secondary">Скопировать cURL</button>
+            </div>
 
             <p id="status" class="status" role="status" aria-live="polite"></p>
-            <p class="meta">SID: <code>WFh94rbe1DV-b4df7d12d765c95e</code></p>
+            <p class="meta">
+                POST <code>https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com/event/post?v=2&amp;i=WFh94rbe1DV-b4df7d12d765c95e&amp;tr=px&amp;t=open</code>
+            </p>
         </main>
 
         <script>
             (function () {
-                var loaded = false;
-                var button = document.getElementById('load-pixel');
-                var status = document.getElementById('status');
+                var EVENT_URL = 'https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com/event/post?v=2&i=WFh94rbe1DV-b4df7d12d765c95e&tr=px&t=open';
+                var AUTH_STORAGE_KEY = 'pixel-test-authorization';
+                var PIXEL_SID = 'WFh94rbe1DV-b4df7d12d765c95e';
 
-                function setStatus(text, kind) {
-                    status.textContent = text;
-                    status.className = 'status' + (kind ? ' ' + kind : '');
+                var goalInput = document.getElementById('goal');
+                var valueInput = document.getElementById('value');
+                var wdInput = document.getElementById('wd');
+                var matchingInput = document.getElementById('matching');
+                var profileIdInput = document.getElementById('profile-id');
+                var authorizationInput = document.getElementById('authorization');
+                var rememberInput = document.getElementById('remember');
+                var sendButton = document.getElementById('send-goal');
+                var copyCurlButton = document.getElementById('copy-curl');
+                var status = document.getElementById('status');
+                var pixelStatus = document.getElementById('pixel-status');
+
+                var savedAuthorization = localStorage.getItem(AUTH_STORAGE_KEY);
+                if (savedAuthorization) {
+                    authorizationInput.value = savedAuthorization;
                 }
 
-                function loadPixel() {
-                    if (loaded) {
+                function setStatus(element, text, kind) {
+                    element.textContent = text;
+                    element.className = 'status' + (kind ? ' ' + kind : '');
+                }
+
+                function loadPixelScript() {
+                    var script = document.createElement('script');
+                    var firstScript = document.getElementsByTagName('script')[0];
+                    var pixelFuncName = '';
+
+                    script.async = true;
+                    script.src = 'https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com' + '/pixel/v1/js/acpx.js?id=' + PIXEL_SID + pixelFuncName;
+
+                    script.onload = function () {
+                        setStatus(pixelStatus, 'Скрипт пикселя загружен: ' + script.src, 'ok');
+                    };
+
+                    script.onerror = function () {
+                        setStatus(pixelStatus, 'Не удалось загрузить скрипт пикселя: ' + script.src, 'error');
+                    };
+
+                    firstScript.parentNode.insertBefore(script, firstScript);
+                }
+
+                function buildRequest() {
+                    var goal = goalInput.value.trim();
+                    if (!goal) {
+                        throw new Error('Укажи цель');
+                    }
+
+                    var formData = new FormData();
+                    formData.append('wn', goal);
+
+                    var value = valueInput.value.trim();
+                    if (value !== '') {
+                        formData.append('wv', value);
+                    }
+
+                    var wd = wdInput.value.trim();
+                    if (wd !== '') {
+                        try {
+                            JSON.parse(wd);
+                        } catch (e) {
+                            throw new Error('wd содержит некорректный JSON: ' + e.message);
+                        }
+                        formData.append('wd', wd);
+                    }
+
+                    formData.append('t', String(Date.now() * 1000));
+                    formData.append('tz', String(new Date().getTimezoneOffset()));
+
+                    var headers = {};
+                    var useMatching = matchingInput.checked;
+                    var authorization = authorizationInput.value.trim();
+
+                    if (useMatching) {
+                        var profileId = profileIdInput.value.trim();
+                        if (!profileId) {
+                            throw new Error('Для матчинга укажи profile_id');
+                        }
+                        formData.append('mm', 'profile_id');
+                        formData.append('ma', JSON.stringify({ profile_id: profileId }));
+
+                        if (authorization) {
+                            headers.Authorization = authorization;
+                        }
+                    }
+
+                    if (rememberInput.checked && authorization) {
+                        localStorage.setItem(AUTH_STORAGE_KEY, authorization);
+                    } else if (!rememberInput.checked) {
+                        localStorage.removeItem(AUTH_STORAGE_KEY);
+                    }
+
+                    return { formData: formData, headers: headers, useMatching: useMatching };
+                }
+
+                function formDataToEntries(formData) {
+                    var entries = [];
+                    formData.forEach(function (value, key) {
+                        entries.push([key, value]);
+                    });
+                    return entries;
+                }
+
+                function shellQuote(value) {
+                    return "'" + String(value).replace(/'/g, "'\\''") + "'";
+                }
+
+                function buildCurl(request) {
+                    var parts = ['curl -i -X POST ' + shellQuote(EVENT_URL)];
+
+                    Object.keys(request.headers).forEach(function (name) {
+                        parts.push('-H ' + shellQuote(name + ': ' + request.headers[name]));
+                    });
+
+                    formDataToEntries(request.formData).forEach(function (entry) {
+                        parts.push('-F ' + shellQuote(entry[0] + '=' + entry[1]));
+                    });
+
+                    return parts.join(' \\\n  ');
+                }
+
+                async function sendGoal() {
+                    var request;
+                    try {
+                        request = buildRequest();
+                    } catch (e) {
+                        setStatus(status, e.message, 'error');
                         return;
                     }
-                    loaded = true;
-                    button.disabled = true;
 
-                    (function (pixelFunc, pixelSid) {
-                        var script = document.createElement('script');
-                        var firstScript = document.getElementsByTagName('script')[0];
-                        var pixelFuncName = pixelFunc !== 'acpx' ? '&f=' + pixelFunc : '';
+                    sendButton.disabled = true;
+                    setStatus(status, 'Отправляю цель...', '');
 
-                        script.async = true;
-                        script.src = 'https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com' + '/pixel/v1/js/acpx.js?id=' + pixelSid + pixelFuncName;
-
-                        script.onload = function () {
-                            setStatus('Скрипт пикселя загружен: ' + script.src, 'ok');
-                        };
-
-                        script.onerror = function () {
-                            setStatus('Не удалось загрузить скрипт пикселя: ' + script.src, 'error');
-                        };
-
-                        firstScript.parentNode.insertBefore(script, firstScript);
-                    })('acpx', 'WFh94rbe1DV-b4df7d12d765c95e');
+                    try {
+                        var response = await fetch(EVENT_URL, {
+                            method: 'POST',
+                            body: request.formData,
+                            headers: request.headers,
+                            credentials: 'include'
+                        });
+                        var responseText = await response.text();
+                        var kind = response.ok ? 'ok' : 'error';
+                        var text = 'HTTP ' + response.status + ' ' + response.statusText;
+                        if (responseText) {
+                            text += '\n' + responseText;
+                        }
+                        setStatus(status, text, kind);
+                    } catch (e) {
+                        setStatus(
+                            status,
+                            'Ошибка запроса (возможно, CORS/сеть): ' + e.message +
+                            '\nПроверь, что трекинг-сервер разрешает заголовок Authorization в CORS, ' +
+                            'либо используй кнопку «Скопировать cURL».',
+                            'error'
+                        );
+                    } finally {
+                        sendButton.disabled = false;
+                    }
                 }
 
-                button.addEventListener('click', function () {
-                    setStatus('Загружаю скрипт пикселя...', '');
-                    loadPixel();
-                });
+                async function copyCurl() {
+                    var request;
+                    try {
+                        request = buildRequest();
+                    } catch (e) {
+                        setStatus(status, e.message, 'error');
+                        return;
+                    }
+
+                    var curl = buildCurl(request);
+                    try {
+                        await navigator.clipboard.writeText(curl);
+                        setStatus(status, 'cURL скопирован в буфер обмена:\n\n' + curl, 'ok');
+                    } catch (e) {
+                        setStatus(status, 'Не удалось скопировать автоматически. cURL:\n\n' + curl, '');
+                    }
+                }
+
+                sendButton.addEventListener('click', sendGoal);
+                copyCurlButton.addEventListener('click', copyCurl);
+
+                loadPixelScript();
             })();
         </script>
     </body>
