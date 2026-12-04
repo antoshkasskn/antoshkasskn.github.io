@@ -232,7 +232,7 @@
 
             <label class="checkbox">
                 <input type="checkbox" id="matching" checked>
-                Матчинг по profile_id (mm + ma + Authorization)
+                Матчинг по profile_id (mm + ma)
             </label>
 
             <div class="row">
@@ -241,7 +241,7 @@
                     <input type="text" id="profile-id" value="6a2728fa639f7ef4902c42d0">
                 </div>
                 <div class="field">
-                    <label for="authorization">Authorization (не хранится в репозитории)</label>
+                    <label for="authorization">Authorization (обязательно)</label>
                     <input type="password" id="authorization" placeholder="rtoken@..." autocomplete="off">
                 </div>
             </div>
@@ -340,6 +340,11 @@
                     var useMatching = matchingInput.checked;
                     var authorization = authorizationInput.value.trim();
 
+                    if (!authorization) {
+                        throw new Error('Укажи Authorization — он обязателен для отправки события');
+                    }
+                    headers.Authorization = authorization;
+
                     if (useMatching) {
                         var profileId = profileIdInput.value.trim();
                         if (!profileId) {
@@ -347,10 +352,6 @@
                         }
                         formData.append('mm', 'profile_id');
                         formData.append('ma', JSON.stringify({ profile_id: profileId }));
-
-                        if (authorization) {
-                            headers.Authorization = authorization;
-                        }
                     }
 
                     if (rememberInput.checked && authorization) {
