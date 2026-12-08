@@ -237,6 +237,10 @@
 
             <div class="row">
                 <div class="field">
+                    <label for="aci">aci (анонимный acid)</label>
+                    <input type="text" id="aci" autocomplete="off">
+                </div>
+                <div class="field">
                     <label for="profile-id">profile_id (ma)</label>
                     <input type="text" id="profile-id" value="6a2728fa639f7ef4902c42d0">
                 </div>
@@ -265,13 +269,16 @@
         <script>
             (function () {
                 var EVENT_URL = 'https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com/event/post?v=2&i=WFh94rbe1DV-b4df7d12d765c95e&tr=px&t=open';
+                var SPECIFY_ACI_URL = 'https://pxl-asf8j96r9b1rnu4j.dev.altcraft.com/pixel/specify_aci';
                 var AUTH_STORAGE_KEY = 'pixel-test-authorization';
+                var ACI_STORAGE_KEY = 'pixel-test-aci';
                 var PIXEL_SID = 'WFh94rbe1DV-b4df7d12d765c95e';
 
                 var goalInput = document.getElementById('goal');
                 var valueInput = document.getElementById('value');
                 var wdInput = document.getElementById('wd');
                 var matchingInput = document.getElementById('matching');
+                var aciInput = document.getElementById('aci');
                 var profileIdInput = document.getElementById('profile-id');
                 var authorizationInput = document.getElementById('authorization');
                 var rememberInput = document.getElementById('remember');
@@ -283,6 +290,23 @@
                 var savedAuthorization = localStorage.getItem(AUTH_STORAGE_KEY);
                 if (savedAuthorization) {
                     authorizationInput.value = savedAuthorization;
+                }
+
+                var savedAci = localStorage.getItem(ACI_STORAGE_KEY);
+                aciInput.value = savedAci || generateAci();
+                if (!savedAci) {
+                    localStorage.setItem(ACI_STORAGE_KEY, aciInput.value);
+                }
+
+                function generateAci() {
+                    var alphabet = 'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict';
+                    var bytes = new Uint8Array(20);
+                    crypto.getRandomValues(bytes);
+                    var result = '';
+                    for (var i = 0; i < bytes.length; i++) {
+                        result += alphabet[bytes[i] & 63];
+                    }
+                    return result;
                 }
 
                 function setStatus(element, text, kind) {
@@ -335,6 +359,12 @@
 
                     formData.append('t', String(Date.now() * 1000));
                     formData.append('tz', String(new Date().getTimezoneOffset()));
+
+                    var aci = aciInput.value.trim();
+                    if (!aci) {
+                        throw new Error('Укажи aci');
+                    }
+                    formData.append('aci', aci);
 
                     var headers = {};
                     var useMatching = matchingInput.checked;
@@ -445,6 +475,73 @@
                         setStatus(status, 'Не удалось скопировать автоматически. cURL:\n\n' + curl, '');
                     }
                 }
+
+                async function specifyAci() {
+                    if (!matchingInput.checked) {
+                        return;
+                    }
+
+                    var profileId = profileIdInput.value.trim();
+                    if (!profileId) {
+                        return;
+                    }
+
+                    var aci = aciInput.value.trim();
+                    if (!aci) {
+                        setStatus(status, 'Для specify_aci укажи aci', 'error');
+                        return;
+                    }
+
+                    var payload = {
+                        aci: aci,
+                        mm: 'profile_id',
+                        ma: JSON.stringify({ profile_id: profileId }),
+                        pixel_sid: PIXEL_SID
+                    };
+
+                    var smid = new URLSearchParams(window.location.search).get('smid');
+                    if (smid) {
+                        payload.mi = smid;
+                    }
+
+                    setStatus(status, 'Отправляю specify_aci...', '');
+
+                    try {
+                        var response = await fetch(SPECIFY_ACI_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload),
+                            credentials: 'include'
+                        });
+                        var responseText = await response.text();
+                        var kind = response.ok ? 'ok' : 'error';
+                        var text = 'specify_aci: HTTP ' + response.status + ' ' + response.statusText;
+                        if (responseText) {
+                            text += '\n' + responseText;
+                            try {
+                                var data = JSON.parse(responseText);
+                                if (data && data.data && data.data.aci) {
+                                    text += '\nВыданный aci: ' + data.data.aci;
+                                }
+                            } catch (e) {
+                                // ответ не JSON — просто показываем текст
+                            }
+                        }
+                        setStatus(status, text, kind);
+                    } catch (e) {
+                        setStatus(
+                            status,
+                            'Ошибка specify_aci (возможно, CORS/сеть): ' + e.message,
+                            'error'
+                        );
+                    }
+                }
+
+                matchingInput.addEventListener('change', specifyAci);
+                profileIdInput.addEventListener('change', specifyAci);
+                aciInput.addEventListener('change', function () {
+                    localStorage.setItem(ACI_STORAGE_KEY, aciInput.value.trim());
+                });
 
                 sendButton.addEventListener('click', sendGoal);
                 copyCurlButton.addEventListener('click', copyCurl);
