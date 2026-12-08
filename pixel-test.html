@@ -237,10 +237,6 @@
 
             <div class="row">
                 <div class="field">
-                    <label for="aci">aci (анонимный acid)</label>
-                    <input type="text" id="aci" autocomplete="off">
-                </div>
-                <div class="field">
                     <label for="profile-id">profile_id (ma)</label>
                     <input type="text" id="profile-id" value="6a2728fa639f7ef4902c42d0">
                 </div>
@@ -278,7 +274,6 @@
                 var valueInput = document.getElementById('value');
                 var wdInput = document.getElementById('wd');
                 var matchingInput = document.getElementById('matching');
-                var aciInput = document.getElementById('aci');
                 var profileIdInput = document.getElementById('profile-id');
                 var authorizationInput = document.getElementById('authorization');
                 var rememberInput = document.getElementById('remember');
@@ -292,11 +287,8 @@
                     authorizationInput.value = savedAuthorization;
                 }
 
-                var savedAci = localStorage.getItem(ACI_STORAGE_KEY);
-                aciInput.value = savedAci || generateAci();
-                if (!savedAci) {
-                    localStorage.setItem(ACI_STORAGE_KEY, aciInput.value);
-                }
+                var aci = localStorage.getItem(ACI_STORAGE_KEY) || generateAci();
+                localStorage.setItem(ACI_STORAGE_KEY, aci);
 
                 function generateAci() {
                     var alphabet = 'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict';
@@ -360,10 +352,6 @@
                     formData.append('t', String(Date.now() * 1000));
                     formData.append('tz', String(new Date().getTimezoneOffset()));
 
-                    var aci = aciInput.value.trim();
-                    if (!aci) {
-                        throw new Error('Укажи aci');
-                    }
                     formData.append('aci', aci);
 
                     var headers = {};
@@ -486,12 +474,6 @@
                         return;
                     }
 
-                    var aci = aciInput.value.trim();
-                    if (!aci) {
-                        setStatus(status, 'Для specify_aci укажи aci', 'error');
-                        return;
-                    }
-
                     var payload = {
                         aci: aci,
                         mm: 'profile_id',
@@ -539,9 +521,6 @@
 
                 matchingInput.addEventListener('change', specifyAci);
                 profileIdInput.addEventListener('change', specifyAci);
-                aciInput.addEventListener('change', function () {
-                    localStorage.setItem(ACI_STORAGE_KEY, aciInput.value.trim());
-                });
 
                 sendButton.addEventListener('click', sendGoal);
                 copyCurlButton.addEventListener('click', copyCurl);
